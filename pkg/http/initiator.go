@@ -30,19 +30,30 @@ func router(sv *iris.Application) {
 	{
 		companies.Get("/", controllers.ListCompanies)
 		companies.Get("/{companyId:int}", controllers.ListCompanyById)
-		companies.Get("/{companyId:int}/flows", controllers.ListCompanyFlows)
 	}
 
 	components := sv.Party("/components")
 	{
-		components.Get("/companies-inactive", func(ctx iris.Context) {
-			database.ListCompanies("inactive")
+		components.Get("/companies", func(ctx iris.Context) {
+			database.ListCompanies("")
 			ctx.RenderComponent(ui.CompaniesTable(*database.Companies))
 		})
 		components.Get("/companies-active", func(ctx iris.Context) {
 			database.ListCompanies("active")
 			ctx.RenderComponent(ui.CompaniesTable(*database.Companies))
 		})
+		components.Get("/companies-inactive", func(ctx iris.Context) {
+			database.ListCompanies("inactive")
+			ctx.RenderComponent(ui.CompaniesTable(*database.Companies))
+		})
+		components.Get("/companies-expiring", func(ctx iris.Context) {
+			database.ListCompanies("expiring")
+			ctx.RenderComponent(ui.CompaniesTable(*database.Companies))
+		})
+
+		components.Get("/companies/{id:int}/connections", controllers.ListCompanyConnections)
+		components.Get("/companies/{id:int}/flows", controllers.ListCompanyFlows)
+		components.Get("/companies/{id:int}/users", controllers.ListCompanyUsers)
 	}
 }
 

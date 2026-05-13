@@ -22,7 +22,7 @@ func GetStats(companies []Company) (Stats, error) {
 			  AND "dueDate" <= NOW() + INTERVAL '15 days'
 		) AS expiring
 		FROM public."Companies";`)
-	stmt, err := connect().Prepare(query)
+	stmt, err := db.Prepare(query)
 	if err != nil {
 		fmt.Println(err)
 		return stats, err
@@ -32,6 +32,11 @@ func GetStats(companies []Company) (Stats, error) {
 	for _, connection := range *Connections {
 		if connection.Status == "CONNECTED" {
 			stats.ConnectionsOnline++
+		}
+	}
+	for _, company := range *Companies {
+		if company.Status == "expiring" {
+			stats.Expiring++
 		}
 	}
 	stats.TotalCompanies = len(companies)

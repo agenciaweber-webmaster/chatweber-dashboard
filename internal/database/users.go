@@ -12,12 +12,12 @@ type User struct {
 	CompanyID int
 }
 
-var Users *[]User
+var Users = &[]User{}
 
 func ListUsers() {
 	users := []User{}
 	query := fmt.Sprintf(`SELECT "id", "name", "email", "profile", "super", "isActive", "companyId" FROM public."Users" ORDER BY name ASC`)
-	stmt, err := connect().Prepare(query)
+	stmt, err := db.Prepare(query)
 	if err != nil {
 		fmt.Println(err)
 	}
@@ -36,8 +36,8 @@ func ListUsers() {
 
 func ListUsersByCompany(companyId int) ([]User, error) {
 	users := []User{}
-	query := fmt.Sprintf(`SELECT "id", "name", "email", "profile", "isActive", "super" FROM public."Users" WHERE "companyId" = $1 ORDER BY name DESC`)
-	stmt, err := connect().Prepare(query)
+	query := fmt.Sprintf(`SELECT "id", "name", "email", "profile", "super", "isActive", "companyId" FROM public."Users" WHERE "companyId" = $1 ORDER BY name DESC`)
+	stmt, err := db.Prepare(query)
 	if err != nil {
 		return nil, err
 	}
@@ -48,7 +48,7 @@ func ListUsersByCompany(companyId int) ([]User, error) {
 	}
 	for rows.Next() {
 		user := User{}
-		rows.Scan(&user.Id, &user.Name, &user.Email, &user.Profile, &user.Super, &user.IsActive)
+		rows.Scan(&user.Id, &user.Name, &user.Email, &user.Profile, &user.Super, &user.IsActive, &user.CompanyID)
 		users = append(users, user)
 	}
 	return users, nil

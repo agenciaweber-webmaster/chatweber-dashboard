@@ -22,12 +22,6 @@ func ListCompanyById(ctx iris.Context) {
 		fmt.Println(err)
 		ctx.StopWithStatus(iris.StatusInternalServerError)
 	}
-	//connections, err := database.ListConnectionsByCompany(companyId)
-	//if err != nil {
-	//	fmt.Println(err)
-	//	ctx.StopWithStatus(iris.StatusInternalServerError)
-	//}
-	//company.Connections = connections
 	ctx.RenderComponent(ui.Company(company))
 }
 

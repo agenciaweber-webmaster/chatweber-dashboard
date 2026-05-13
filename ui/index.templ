@@ -24,7 +24,7 @@ templ Index(companies []database.Company, stats database.Stats) {
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
   <div class="flex min-h-screen">
-    <aside class="hidden w-72 border-r border-slate-200 bg-white p-6 lg:block">
+    <!--<aside class="hidden w-72 border-r border-slate-200 bg-white p-6 lg:block">
       <div class="mb-10">
         <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-lg font-bold text-white">W</div>
         <h1 class="mt-4 text-xl font-bold">ChatWeber Admin</h1>
@@ -37,7 +37,7 @@ templ Index(companies []database.Company, stats database.Stats) {
         <a href="/flows" class="flex items-center rounded-xl px-4 py-3 text-slate-600 hover:bg-slate-50">Flows</a>
         <a href="/users" class="flex items-center rounded-xl px-4 py-3 text-slate-600 hover:bg-slate-50">Usuários</a>
       </nav>
-    </aside>
+    </aside> -->
 
     <main class="flex-1 p-4 sm:p-6 lg:p-10">
       <header class="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -84,10 +84,10 @@ templ Index(companies []database.Company, stats database.Stats) {
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <a href="#" class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Todas</a>
-            <a href="#" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Ativas</a>
-            <button hx-get="/components/companies-inactive" hx-swap="outerHTML" hx-target="#companiesTable"class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Inativas</button>
-            <a href="#" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Expirando</a>
+            <button hx-get="/components/companies" hx-swap="outerHTML" hx-target="#companiesTable" class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Todas</button>
+            <button hx-get="/components/companies-active" hx-swap="outerHTML" hx-target="#companiesTable" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Ativas</button>
+            <button hx-get="/components/companies-inactive" hx-swap="outerHTML" hx-target="#companiesTable" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Inativas</button>
+            <button hx-get="/components/companies-expiring" hx-swap="outerHTML" hx-target="#companiesTable" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Expirando</button>
           </div>
         </div>
 

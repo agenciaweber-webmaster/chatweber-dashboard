@@ -1,8 +1,8 @@
 package database
 
-func init() {
-	UpdateData()
-}
+//func init() {
+//	UpdateData()
+//}
 
 func UpdateData() {
 	ListConnections()

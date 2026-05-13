@@ -5,31 +5,133 @@ import "fmt"
 
 templ CompaniesTable(companies []database.Company) {
 <div class="overflow-hidden rounded-2xl border border-slate-200" id="companiesTable">
-          <div class="hidden grid-cols-12 bg-slate-50 px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500 md:grid">
-            <div class="col-span-4">Empresa</div>
-            <div class="col-span-2">Status</div>
-            <div class="col-span-2 text-center">Conexões</div>
-            <div class="col-span-2 text-center">Flows</div>
-            <div class="col-span-1 text-center">Usuários</div>
-            <div class="col-span-1 text-right">Ação</div>
-          </div>
+   <div class="hidden grid-cols-12 bg-slate-50 px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500 md:grid">
+      <div class="col-span-4">Empresa</div>
+      <div class="col-span-2">Status</div>
+      <div class="col-span-2 text-center">Conexões</div>
+      <div class="col-span-2 text-center">Flows</div>
+      <div class="col-span-1 text-center">Usuários</div>
+      <div class="col-span-1 text-right">Ação</div>
+   </div>
+   for _, c := range companies {
+   <a href={ fmt.Sprintf("/companies/%d", c.Id) } class="grid gap-3 border-t border-slate-200 px-5 py-4 transition hover:bg-slate-50 md:grid-cols-12 md:items-center">
+   <div class="md:col-span-4">
+      <p class="font-semibold">{ c.Name }</p>
+      <p class="text-sm text-slate-500">{ c.Email }</p>
+   </div>
+   if c.Status == "active" {
+   <div class="md:col-span-2"><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">Plano Ativo</span></div>
+   }
+   if c.Status == "inactive" {
+   <div class="md:col-span-2"><span class="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">Plano Inativo</span></div>
+   }
+   if c.Status == "expiring" {
+   <div class="md:col-span-2"><span class="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-700">Plano Expirando</span></div>
+   }
+   <div class="text-sm md:col-span-2 md:text-center">{ len(c.Connections) }</div>
+   <div class="text-sm md:col-span-2 md:text-center">{ len(c.Flows) }</div>
+   <div class="text-sm md:col-span-1 md:text-center">{ len(c.Users) }</div>
+   <div class="text-sm font-semibold text-blue-600 md:col-span-1 md:text-right">Abrir</div>
+   </a>
+   }
+</div>
+}
 
-          for _, c := range companies {
-            <a href={ fmt.Sprintf("/companies/%d", c.Id) } class="grid gap-3 border-t border-slate-200 px-5 py-4 transition hover:bg-slate-50 md:grid-cols-12 md:items-center">
-                    <div class="md:col-span-4">
-                          <p class="font-semibold">{ c.Name }</p>
-                          <p class="text-sm text-slate-500">agenciaweber.com.br</p>
-                    </div>
+templ CompanyConnections(connections []database.Connection) {
+<div id="companyInfo">
+<div class="mb-5 flex items-center justify-between" id="companyInfo">
+   <div>
+      <h2 class="text-xl font-bold">Conexões</h2>
+      <p class="text-sm text-slate-500">Estatísticas por conexão.</p>
+   </div>
+   <!--<button class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white">Nova conexão</button> -->
+</div>
+<div class="space-y-3">
+   for _, c := range connections {
+   <div class="rounded-2xl border border-slate-200 p-4">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+         <div>
+            <p class="font-bold">{ c.Name }</p>
+            if c.Status == "CONNECTED" {
+            <p>{ c.Number } - <span class="text-sm text-emerald-600">Online</span> </p>
+            } else {
+            <p>{ c.Number } - <span class="text-sm text-amber-600">Desconectado</span> </p>
+            }
+         </div>
+         <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="rounded-xl bg-slate-50 px-4 py-3"><strong>8.240</strong><br><span class="text-slate-500">Enviadas</span></div>
+            <div class="rounded-xl bg-slate-50 px-4 py-3"><strong>6.918</strong><br><span class="text-slate-500">Recebidas</span></div>
+         </div>
+         <button class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700">Reiniciar (EM BREVE)</button>
+      </div>
+   </div>
+   }
+</div>
+</div>
+}
 
-                    <div class="md:col-span-2"><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">T - { c.Status }</span></div>
+templ CompanyFlows(flows []database.Flow) {
+<div id="companyInfo">
+<div class="mb-5 flex items-center justify-between">
+   <div>
+      <h2 class="text-xl font-bold">Fluxos/Bots</h2>
+      <p class="text-sm text-slate-500">Estatísticas por fluxo.</p>
+   </div>
+   <!--<button class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white">Nova conexão</button> -->
+</div>
+<div class="space-y-3">
+   for _, f := range flows {
+   <div class="rounded-2xl border border-slate-200 p-4">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+         <div>
+            <p class="font-bold">{ f.Name }</p>
+            if f.Active {
+            <span class="text-sm text-emerald-600">Online</span>
+            } else {
+            <span class="text-sm text-amber-600">Desconectado</span>
+            }
+         </div>
+         <div class="grid grid-cols-2 gap-3 text-sm">
+            //<div class="rounded-xl bg-slate-50 px-4 py-3"><strong>8.240</strong><br><span class="text-slate-500">Enviadas</span></div>
+            //<div class="rounded-xl bg-slate-50 px-4 py-3"><strong>6.918</strong><br><span class="text-slate-500">Recebidas</span></div>
+         </div>
+         //<button class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700">Reiniciar</button>
+      </div>
+   </div>
+   }
+</div>
+</div>
+}
 
-                    <div class="text-sm md:col-span-2 md:text-center">{ len(c.Connections) }</div>
-                    <div class="text-sm md:col-span-2 md:text-center">{ len(c.Flows) }</div>
-                    <div class="text-sm md:col-span-1 md:text-center">{ len(c.Users) }</div>
-                    <div class="text-sm font-semibold text-blue-600 md:col-span-1 md:text-right">Abrir</div>
-                </a>
-          }
-
-        </div>
-
+templ CompanyUsers(users []database.User) {
+<div id="companyInfo">
+<div class="mb-5 flex items-center justify-between">
+   <div>
+      <h2 class="text-xl font-bold">Usuários</h2>
+      <p class="text-sm text-slate-500">Estatísticas por Usuário.</p>
+   </div>
+   <!--<button class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white">Nova conexão</button> -->
+</div>
+<div class="space-y-3">
+   for _, u := range users {
+   <div class="rounded-2xl border border-slate-200 p-4">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+         <div>
+            <p class="font-bold">{ u.Name }</p>
+            if u.IsActive {
+            <span class="text-sm text-emerald-600">{ u.Email } - ATIVO</span>
+            } else {
+            <span class="text-sm text-amber-600">{ u.Email } - DESATIVADO</span>
+            }
+         </div>
+         <div class="grid grid-cols-2 gap-3 text-sm">
+            //div class="rounded-xl bg-slate-50 px-4 py-3"><strong>8.240</strong><br><span class="text-slate-500">Enviadas</span></div>
+            //<div class="rounded-xl bg-slate-50 px-4 py-3"><strong>6.918</strong><br><span class="text-slate-500">Recebidas</span></div>
+         </div>
+         <a class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700">{ u.Profile }</a>
+      </div>
+   </div>
+   }
+</div>
+</div>
 }

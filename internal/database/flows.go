@@ -9,12 +9,12 @@ type Flow struct {
 	Active    bool
 }
 
-var Flows *[]Flow
+var Flows = &[]Flow{}
 
 func ListFlows() {
 	flows := []Flow{}
 	query := fmt.Sprintf(`SELECT "id", "company_id", "name", "active" FROM "FlowBuilders"`)
-	stmt, err := connect().Prepare(query)
+	stmt, err := db.Prepare(query)
 	defer stmt.Close()
 	if err != nil {
 		fmt.Println(err)
@@ -34,7 +34,7 @@ func ListFlows() {
 func ListFlowsByCompany(companyID int) ([]Flow, error) {
 	flows := []Flow{}
 	query := fmt.Sprintf(`SELECT "id", "company_id", "name", "active" FROM "FlowBuilders" WHERE "company_id" = $1`)
-	stmt, err := connect().Prepare(query)
+	stmt, err := db.Prepare(query)
 	if err != nil {
 		return nil, err
 	}

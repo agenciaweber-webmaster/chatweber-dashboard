@@ -1,7 +1,7 @@
 package ui
 
 import "chatadmin/internal/database"
-
+import "fmt"
 
 templ Company(c database.Company) {
 <!doctype html>
@@ -21,16 +21,24 @@ templ Company(c database.Company) {
       }
     }
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js" integrity="sha384-H5SrcfygHmAuTDZphMHqBJLc3FhssKjG7w/CeCpFReSfwBWDTKpkzPP8c+cLsK+V" crossorigin="anonymous"></script>
+
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
   <main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-10">
     <header class="mb-8">
-      <a href="index.templ" class="text-sm font-semibold text-blue-600">← Voltar para empresas</a>
+      <a href="/" class="text-sm font-semibold text-blue-600">← Voltar para o Dashboard</a>
       <div class="mt-5 flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
         <div>
-          <p class="text-sm font-semibold uppercase tracking-wide text-blue-600">Empresa</p>
-          <h1 class="mt-1 text-3xl font-bold">Agência Weber</h1>
-          <p class="mt-2 text-sm text-slate-500">agenciaweber.com.br • Plano Professional • Ativa</p>
+          if c.Status == "active" {
+          <p class="text-sm font-semibold uppercase tracking-wide text-blue-600">ATIVA</p>
+          } else if c.Status == "inactive"  {
+          <p class="text-sm font-semibold uppercase tracking-wide text-red-600">INATIVA</p>
+          } else if c.Status == "expiring" {
+          <p class="text-sm font-semibold uppercase tracking-wide text-orange-600">EXPIRANDO</p>
+          }
+          <h1 class="mt-1 text-3xl font-bold">{ c.Name }</h1>
+          <p class="mt-2 text-sm text-slate-500">{ fmt.Sprintf("%s • Plano %s • Vencimento em %s", c.Email, c.PlanName, c.Expiration.Format("02-01-2006")) }</p>
         </div>
         <div class="grid grid-cols-3 gap-3 text-center">
           <div class="rounded-2xl bg-slate-50 px-5 py-4">
@@ -52,7 +60,7 @@ templ Company(c database.Company) {
     <section class="mb-6">
       <div class="grid gap-3 sm:grid-cols-3">
         <label class="cursor-pointer">
-          <input class="peer sr-only" type="radio" name="view" checked />
+          <input hx-get={ fmt.Sprintf("/components/companies/%d/connections", c.Id) } hx-target="#companyInfo" hx-swap="outerHTML" class="peer sr-only" type="radio" name="view" checked />
           <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition peer-checked:border-blue-600 peer-checked:bg-blue-50">
             <p class="font-bold text-slate-900">Conexões</p>
             <p class="mt-1 text-sm text-slate-500">WhatsApp, canais e status</p>
@@ -60,7 +68,7 @@ templ Company(c database.Company) {
         </label>
 
         <label class="cursor-pointer">
-          <input class="peer sr-only" type="radio" name="view" />
+          <input hx-get={ fmt.Sprintf("/components/companies/%d/flows", c.Id) } hx-target="#companyInfo" hx-swap="outerHTML" class="peer sr-only" type="radio" name="view" />
           <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition peer-checked:border-blue-600 peer-checked:bg-blue-50">
             <p class="font-bold text-slate-900">Flows</p>
             <p class="mt-1 text-sm text-slate-500">Automações e fluxos ativos</p>
@@ -68,7 +76,7 @@ templ Company(c database.Company) {
         </label>
 
         <label class="cursor-pointer">
-          <input class="peer sr-only" type="radio" name="view" />
+          <input hx-get={ fmt.Sprintf("/components/companies/%d/users", c.Id) } hx-target="#companyInfo" hx-swap="outerHTML" class="peer sr-only" type="radio" name="view" />
           <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition peer-checked:border-blue-600 peer-checked:bg-blue-50">
             <p class="font-bold text-slate-900">Usuários</p>
             <p class="mt-1 text-sm text-slate-500">Acessos e permissões</p>
@@ -79,40 +87,10 @@ templ Company(c database.Company) {
 
     <section class="grid gap-6 lg:grid-cols-2">
       <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
-        <div class="mb-5 flex items-center justify-between">
-          <div>
-            <h2 class="text-xl font-bold">Conexões</h2>
-            <p class="text-sm text-slate-500">Estatísticas por conexão.</p>
-          </div>
-          <!--<button class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white">Nova conexão</button> -->
-        </div>
-
-        <div class="space-y-3">
-
-        for _, connection := range c.Connections{
-          <div class="rounded-2xl border border-slate-200 p-4">
-            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <div>
-                <p class="font-bold">{ connection.Name }</p>
-                if connection.Status == "CONNECTED" {
-                <p>{ connection.Number } - <span class="text-sm text-emerald-600">Online</span> </p>
-                } else {
-                <p>{ connection.Number } - <span class="text-sm text-amber-600">Desconectado</span> </p>
-                }
-              </div>
-              <div class="grid grid-cols-2 gap-3 text-sm">
-                <div class="rounded-xl bg-slate-50 px-4 py-3"><strong>8.240</strong><br><span class="text-slate-500">Enviadas</span></div>
-                <div class="rounded-xl bg-slate-50 px-4 py-3"><strong>6.918</strong><br><span class="text-slate-500">Recebidas</span></div>
-              </div>
-              <button class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700">Reiniciar</button>
-            </div>
-          </div>
-          }
-
-        </div>
+       @CompanyConnections(c.Connections)
       </div>
-
     </section>
+
   </main>
 </body>
 </html>
